@@ -45,49 +45,49 @@
     "17367": {
       "card_id": 17367,
       "page": 2,
-      "card_pos": 1,
+      "card_pos": 2,
       "assign_premium_type": 0
     },
     "17368": {
       "card_id": 17368,
       "page": 2,
-      "card_pos": 2,
+      "card_pos": 3,
       "assign_premium_type": 0
     },
     "17369": {
       "card_id": 17369,
       "page": 2,
-      "card_pos": 3,
+      "card_pos": 4,
       "assign_premium_type": 0
     },
     "17370": {
       "card_id": 17370,
       "page": 2,
-      "card_pos": 4,
+      "card_pos": 5,
       "assign_premium_type": 0
     },
     "17371": {
       "card_id": 17371,
       "page": 2,
-      "card_pos": 5,
+      "card_pos": 6,
       "assign_premium_type": 0
     },
     "17372": {
       "card_id": 17372,
       "page": 2,
-      "card_pos": 6,
+      "card_pos": 7,
       "assign_premium_type": 0
     },
     "17785": {
       "card_id": 17785,
-      "page": 1,
-      "card_pos": 8,
+      "page": 2,
+      "card_pos": 0,
       "assign_premium_type": 0
     },
     "18222": {
       "card_id": 18222,
       "page": 2,
-      "card_pos": 7,
+      "card_pos": 8,
       "assign_premium_type": 0
     },
     "19159": {
@@ -99,17 +99,23 @@
     "21230": {
       "card_id": 21230,
       "page": 2,
-      "card_pos": 0,
+      "card_pos": 1,
       "assign_premium_type": 0
     },
     "21489": {
       "card_id": 21489,
-      "page": 2,
+      "page": 3,
+      "card_pos": 0,
+      "assign_premium_type": 0
+    },
+    "22760": {
+      "card_id": 22760,
+      "page": 1,
       "card_pos": 8,
       "assign_premium_type": 0
     }
   },
-  "total_page": 2,
-  "total_card": 18,
+  "total_page": 4,
+  "total_card": 19,
   "sort": 497
 }

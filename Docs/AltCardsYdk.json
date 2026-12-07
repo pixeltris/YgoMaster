@@ -102,4 +102,24 @@
   "9603253":23180,//Witchcrafter Vice-Madame
   "88570004":22768,//Dark Magician, the Pharaoh's Servant
   "41350418":22770,//Dark Magical Curtain
+  // Alt art passcodes conflict between sources (swapped frames, gaps, different order). We are sticking with Dueling Nexus:
+  // scan up from the base passcode, if the alt art isn't found the first passcode with no card is taken as the alt art
+  // Some entries don't match Dueling Nexus, where matching it would mean changing an existing card's base passcode (e.g. Black Chaos 44001993/44001994: Dueling Nexus has the two frames the other way round)
+  // This is because the base passcodes come from ygoprodeck, which in these cases maps the existing card to the passcode Dueling Nexus uses for the new alt art
+  // Dueling Nexus: https://yugi.wiki/assets/card-images/common/{passcode}.jpg
+  // EDOPro: https://pics.projectignis.org:2096/pics/{passcode}.jpg (card database: https://github.com/ProjectIgnis/BabelCDB)
+  // ygoprodeck: https://images.ygoprodeck.com/images/cards/{passcode}.jpg (card info: https://db.ygoprodeck.com/api/v7/cardinfo.php?id={passcode})
+  "2295441":20387,//One for One
+  "72270341":22749,//Diabellstar the Black Witch
+  "90448281":22752,//Divine Arsenal AA-ZEUS - Sky Thunder
+  "2347657":22760,//Lovely Labrynth of the Silver Castle
+  "53765053":22761,//Diabellze the Original Sinkeeper
+  "93039340":22764,//Super Starslayer TY-PHON - Sky Crisis
+  "2263870":22766,//Ultimate Slayer
+  "35952885":22806,//Shooting Quasar Dragon
+  "21637211":22809,//Firewall Dragon Singularity
+  "44001994":23033,//Magician of Dark Chaos - Black Chaos
+  "70405002":23034,//Black Luster Soldier - Soldier of Light and Darkness
+  "7894707":23035,//The Chaotic Phantasmal Sacred Beasts
+  "13048473":23135,//Pre-Preparation of Rites
 }

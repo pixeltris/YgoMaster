@@ -681,6 +681,15 @@
                 "clear_chapter": 810005,
                 "category": 1,
                 "open_date": 1790654400
+              },
+              "82": {
+                "priority": 67,
+                "parent_gate": 0,
+                "unlock_id": 1,
+                "view_gate": 1,
+                "clear_chapter": 820004,
+                "category": 1,
+                "open_date": 1796358600
               }
             },
             "chapter": {
@@ -6512,6 +6521,85 @@
                   "unlock_id": 0,
                   "begin_sn": "",
                   "npc_id": 1207,
+                  "vas_string_id": 0,
+                  "anime": 0
+                }
+              },
+              "82": {
+                "820001": {
+                  "parent_chapter": 0,
+                  "difficulty": 0,
+                  "mydeck_set_id": 0,
+                  "set_id": 1001,
+                  "unlock_id": 0,
+                  "begin_sn": "Sr00820001",
+                  "npc_id": 0,
+                  "vas_string_id": 0,
+                  "anime": 0
+                },
+                "820002": {
+                  "parent_chapter": 820001,
+                  "difficulty": 1,
+                  "mydeck_set_id": 0,
+                  "set_id": 1001,
+                  "unlock_id": 0,
+                  "begin_sn": "",
+                  "npc_id": 1208,
+                  "vas_string_id": 0,
+                  "anime": 0
+                },
+                "820003": {
+                  "parent_chapter": 820002,
+                  "difficulty": 3,
+                  "mydeck_set_id": 1001,
+                  "set_id": 1140102,
+                  "unlock_id": 0,
+                  "begin_sn": "",
+                  "npc_id": 1208,
+                  "vas_string_id": 0,
+                  "anime": 0
+                },
+                "820004": {
+                  "parent_chapter": 820003,
+                  "difficulty": 0,
+                  "mydeck_set_id": 0,
+                  "set_id": 1001,
+                  "unlock_id": 0,
+                  "begin_sn": "Sr00820004",
+                  "npc_id": 0,
+                  "vas_string_id": 0,
+                  "anime": 0
+                },
+                "820005": {
+                  "parent_chapter": 820003,
+                  "difficulty": 0,
+                  "mydeck_set_id": 0,
+                  "set_id": 0,
+                  "unlock_id": 11004,
+                  "begin_sn": "",
+                  "npc_id": 0,
+                  "vas_string_id": 0,
+                  "anime": 0
+                },
+                "820006": {
+                  "parent_chapter": 820005,
+                  "difficulty": 4,
+                  "mydeck_set_id": 1140102,
+                  "set_id": 1012086,
+                  "unlock_id": 0,
+                  "begin_sn": "",
+                  "npc_id": 1209,
+                  "vas_string_id": 0,
+                  "anime": 0
+                },
+                "820007": {
+                  "parent_chapter": 820006,
+                  "difficulty": 5,
+                  "mydeck_set_id": 104,
+                  "set_id": 1071041,
+                  "unlock_id": 0,
+                  "begin_sn": "",
+                  "npc_id": 1210,
                   "vas_string_id": 0,
                   "anime": 0
                 }
