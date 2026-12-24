@@ -1050,8 +1050,12 @@ namespace YgoMaster
                         foreach (ShopItemInfo additionalUnlock in additionalUnlockedSecrets)
                         {
                             foundSecrets.Add(additionalUnlock.ShopId);
-                            thisCardFoundSecrets.Add(additionalUnlock.ShopId);
-                            showSecretFoundResult = true;
+                            // Only pack unlocks can be displayed in the pack result's secret-pack drawer.
+                            if (additionalUnlock.Category == ShopCategory.Pack)
+                            {
+                                thisCardFoundSecrets.Add(additionalUnlock.ShopId);
+                                showSecretFoundResult = true;
+                            }
                         }
                     }
                     CardRarity backSideRarity = rarity;
