@@ -619,12 +619,43 @@ namespace YgoMaster
                     }
                 }
             }
+            bool soloOpenPack = false;
             if (targetSetId != 0)
             {
                 Dictionary<string, object> rewardData = Utils.GetDictionary(allRewardData, targetSetId.ToString());
                 foreach (KeyValuePair<string, object> reward in rewardData)
                 {
                     Dictionary<string, object> rewardItems = reward.Value as Dictionary<string, object>;
+                    if (rewardItems == null)
+                    {
+                        continue;
+                    }
+                    if (reward.Key == "open_pack")// custom
+                    {
+                        // Supports both packId and shopId keys; rolls packs into Gacha.drawInfo for client-side 3D opening.
+                        foreach (KeyValuePair<string, object> item in rewardItems)
+                        {
+                            int packId;
+                            int count = (int)Convert.ChangeType(item.Value, typeof(int));
+                            ShopItemInfo packItem;
+                            if (count > 0 && int.TryParse(item.Key, out packId) &&
+                                (Shop.PacksByPackId.TryGetValue(packId, out packItem) ||
+                                Shop.PackShop.TryGetValue(packId, out packItem)))
+                            {
+                                // Clear previous Gacha state once before the first pack so subsequent entries append to the same sequence.
+                                if (!soloOpenPack)
+                                {
+                                    request.Remove("Gacha.drawPackInfo", "Gacha.effects", "Gacha.info", "Gacha.drawInfo", "Gacha.resultInfo");
+                                }
+                                bool pulledUltraRare;
+                                if (OpenShopPacks(request, packItem, count, out pulledUltraRare))
+                                {
+                                    soloOpenPack = true;
+                                }
+                            }
+                        }
+                        continue;
+                    }
                     ItemID.Category category;
                     if (!Enum.TryParse(reward.Key, out category))
                     {
@@ -811,6 +842,11 @@ namespace YgoMaster
                 (resultData["rewards"] as List<object>).AddRange(resultRewards);
             }
             resultData["sub"] = resultSubtractItems;
+            if (soloOpenPack)
+            {
+                // Signal YgoMasterClient (SoloPackHook) to open the Gacha.drawInfo sequence after SoloClear closes.
+                resultData["open_pack"] = true;
+            }
             if (isChapterGoal || unlockedPackData != null)
             {
                 Dictionary<string, object> gateClear = new Dictionary<string, object>();
