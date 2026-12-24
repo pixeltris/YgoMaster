@@ -104,6 +104,26 @@ namespace YgoMaster
         {
             return (int)category * 10000000;
         }
+
+        /// <summary>
+        /// Resolves a secret-unlock target by legacy packId first, then by full shopId across all categories (matching setPurchased).
+        /// </summary>
+        public bool TryGetSecretShopItem(int id, out ShopItemInfo shopItem)
+        {
+            if (id > 0)
+            {
+                if (PacksByPackId.TryGetValue(id, out shopItem))
+                {
+                    return true;
+                }
+                if (AllShops.TryGetValue(id, out shopItem))
+                {
+                    return true;
+                }
+            }
+            shopItem = null;
+            return false;
+        }
     }
 
     class ShopItemInfo
@@ -303,7 +323,7 @@ namespace YgoMaster
                 foreach (int id in UnlockSecrets)
                 {
                     ShopItemInfo shopItem;
-                    if (shop.PacksByPackId.TryGetValue(id, out shopItem))
+                    if (shop.TryGetSecretShopItem(id, out shopItem))
                     {
                         if (player.ShopState.GetAvailability(shop, shopItem) == PlayerShopItemAvailability.Hidden)
                         {
@@ -354,7 +374,7 @@ namespace YgoMaster
             foreach (int id in UnlockSecrets)
             {
                 ShopItemInfo shopItem;
-                if (shop.PacksByPackId.TryGetValue(id, out shopItem))
+                if (shop.TryGetSecretShopItem(id, out shopItem))
                 {
                     if (player.ShopState.GetAvailability(shop, shopItem) == PlayerShopItemAvailability.Hidden)
                     {

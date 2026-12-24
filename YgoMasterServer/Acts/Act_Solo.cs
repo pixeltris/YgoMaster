@@ -756,27 +756,28 @@ namespace YgoMaster
                     }
                     foreach (int unlockSecretId in unlockSecretIds)
                     {
-                        ShopItemInfo secretPack;
-                        if (unlockSecretId > 0 && Shop.PacksByPackId.TryGetValue(unlockSecretId, out secretPack))
+                        ShopItemInfo secretItem;
+                        if (Shop.TryGetSecretShopItem(unlockSecretId, out secretItem))
                         {
-                            switch (secretPack.SecretType)
+                            switch (secretItem.SecretType)
                             {
                                 case ShopItemSecretType.Find:
                                 case ShopItemSecretType.FindOrCraft:
                                 case ShopItemSecretType.Other:
-                                    bool isHidden = request.Player.ShopState.GetAvailability(Shop, secretPack) == PlayerShopItemAvailability.Hidden;
+                                    bool isHidden = request.Player.ShopState.GetAvailability(Shop, secretItem) == PlayerShopItemAvailability.Hidden;
                                     if (isHidden)
                                     {
-                                        request.Player.ShopState.New(secretPack);
+                                        request.Player.ShopState.New(secretItem);
                                     }
-                                    request.Player.ShopState.Unlock(secretPack);
-                                    if ((isChapterGoal || SoloShowGateClearForAllSecretPacks) && unlockedPackData == null)
+                                    request.Player.ShopState.Unlock(secretItem);
+                                    // gate_clear.pack banner only supports card packs; non-pack shop items unlock silently in Shop.
+                                    if (secretItem.Category == ShopCategory.Pack && (isChapterGoal || SoloShowGateClearForAllSecretPacks) && unlockedPackData == null)
                                     {
                                         unlockedPackData = new Dictionary<string, object>()
                                         {
-                                            { "nameTextId", Utils.FixIdString(secretPack.NameText) },
-                                            { "shopId", secretPack.ShopId },
-                                            { "iconMrk", secretPack.IconMrk },
+                                            { "nameTextId", Utils.FixIdString(secretItem.NameText) },
+                                            { "shopId", secretItem.ShopId },
+                                            { "iconMrk", secretItem.IconMrk },
                                             { "is_extend", !isHidden }
                                         };
                                     }
