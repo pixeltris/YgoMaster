@@ -500,7 +500,6 @@ namespace YgoMaster
                 {
                     return;
                 }
-                Dictionary<string, object> shopData = request.GetOrCreateDictionary("Shop");
                 string categoryStr = null;
                 Dictionary<string, object> itemData = null;
                 switch (targetShop.Category)
@@ -522,8 +521,9 @@ namespace YgoMaster
                         itemData = specialShop;
                         break;
                 }
-                if (itemData != null)
+                if (itemData != null && itemData.Count > 0)
                 {
+                    Dictionary<string, object> shopData = request.GetOrCreateDictionary("Shop");
                     Utils.GetOrCreateDictionary(shopData, categoryStr)[itemData.First().Key] = itemData.First().Value;
                 }
             }
@@ -700,10 +700,8 @@ namespace YgoMaster
             bool isUltraRareGuaranteed = false;
             int rarityGuaranteedCount = 1;
             ShopItemInfo targetShopItem = shopItem;
-            bool isBundle = false;
             if (shopItem.Category == ShopCategory.Special)
             {
-                isBundle = true;
                 targetShopItem = GetBundlePack(shopItem);
                 switch (shopItem.BundleType)
                 {
@@ -747,20 +745,71 @@ namespace YgoMaster
                 Utils.LogWarning("Failed to find pack for bundle " + shopItem.Id);
                 return false;
             }
+            if (targetShopItem.GetOdds(Shop) == null)
+            {
+                Utils.LogWarning("Failed to find pack odds for " + shopItem.Id);
+                return false;
+            }
+            request.Player.AddItem(price.ItemId, -price.Price * price.GetAvailableBuyAmount(request.Player));
+            WriteItem(request, price.ItemId);
+
+            Dictionary<int, int> packCardRare = GetCardRarities(request.Player, targetShopItem);
+            if (Shop.PerPackRarities)
+            {
+                // TODO: Also need to write standard pack if this pack is a secret pack (pickup)
+                WritePerPackRarities(request, packCardRare);
+            }
+            bool isBundle = shopItem.Category == ShopCategory.Special;
+            if (!isUltraRareGuaranteed && !isBundle)
+            {
+                isUltraRareGuaranteed = packCount == shopExtraGuaranteePackCount && request.Player.ShopState.IsUltraRareGuaranteed(shopItem.Id) &&
+                    !Shop.DisableUltraRareGuarantee && !shopItem.DisableUltraRareGuarantee;
+            }
+            bool pulledUltraRare;
+            if (!OpenShopPacks(request, shopItem, packCount, out pulledUltraRare, targetShopItem, isUltraRareGuaranteed, rarityGuaranteedCount, packCardRare))
+            {
+                return false;
+            }
+            if (packCount == shopExtraGuaranteePackCount && !Shop.DisableUltraRareGuarantee && !shopItem.DisableUltraRareGuarantee && !isBundle)
+            {
+                bool isNextPackUR = !pulledUltraRare && !targetShopItem.DisableUltraRareGuarantee;
+                Dictionary<string, object> resultInfo = Utils.GetDictionary(Utils.GetDictionary(request.Response, "Gacha"), "resultInfo");
+                if (resultInfo != null)
+                {
+                    resultInfo["isNextFinalizedUR"] = isNextPackUR;
+                }
+                request.Player.ShopState.SetUltraRareGaurantee(shopItem.Id, isNextPackUR);
+                Act_ShopGetList(request, shopItem.ShopId);// Update for either state change (SR->UR / UR->SR)
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Rolls cards and writes Gacha.drawInfo / Gacha.resultInfo for the given pack(s).
+        /// Shared by shop purchases (Act_ShopPurchase_Pack) and direct Solo open_pack rewards.
+        /// </summary>
+        bool OpenShopPacks(GameServerWebRequest request, ShopItemInfo shopItem, int packCount, out bool pulledUltraRare,
+            ShopItemInfo targetShopItem = null, bool isUltraRareGuaranteed = false,
+            int rarityGuaranteedCount = 1, Dictionary<int, int> packCardRare = null)
+        {
+            pulledUltraRare = false;
+            if (packCount <= 0 || shopItem == null)
+            {
+                return false;
+            }
+            bool isBundle = shopItem.Category == ShopCategory.Special;
+            targetShopItem = targetShopItem ?? shopItem;
             ShopOddsInfo odds = targetShopItem.GetOdds(Shop);
             if (odds == null)
             {
                 Utils.LogWarning("Failed to find pack odds for " + shopItem.Id);
                 return false;
             }
-            request.Player.AddItem(price.ItemId, -price.Price * price.GetAvailableBuyAmount(request.Player));
 
             Dictionary<int, int> standardPackCardRare = GetCardRarities(request.Player, Shop.StandardPack);
-            Dictionary<int, int> packCardRare = GetCardRarities(request.Player, targetShopItem);
-            if (Shop.PerPackRarities)
+            if (packCardRare == null)
             {
-                // TODO: Also need to write standard pack if this pack is a secret pack (pickup)
-                WritePerPackRarities(request, packCardRare);
+                packCardRare = GetCardRarities(request.Player, targetShopItem);
             }
 
             // 1 = Blue smoke
@@ -778,7 +827,6 @@ namespace YgoMaster
             Dictionary<ShopItemInfo, List<Dictionary<string, object>>> packInfos = new Dictionary<ShopItemInfo, List<Dictionary<string, object>>>();
             HashSet<ShopItemInfo> pickupPacks = new HashSet<ShopItemInfo>();
             bool showSecretFoundResult = false;
-            bool pulledUltraRare = false;
             Action<int, CardRarity, HashSet<int>, HashSet<int>> findSecretPacks = (int secretCardId, CardRarity secretCardRarity, HashSet<int> cardFoundSecrets, HashSet<int> cardFoundSecretsExtend) =>
             {
                 List<ShopItemInfo> secretPacks;
@@ -807,11 +855,6 @@ namespace YgoMaster
                     }
                 }
             };
-            if (!isUltraRareGuaranteed && !isBundle)
-            {
-                isUltraRareGuaranteed = packCount == shopExtraGuaranteePackCount && request.Player.ShopState.IsUltraRareGuaranteed(shopItem.Id) &&
-                    !Shop.DisableUltraRareGuarantee && !shopItem.DisableUltraRareGuarantee;
-            }
             Dictionary<CardRarity, int> numCardsByRarity = targetShopItem.GetNumCardsByRarity(packCardRare);
             for (int packIndex = 0; packIndex < packCount; packIndex++)
             {
@@ -1132,7 +1175,6 @@ namespace YgoMaster
                     });
                 }
             }
-            bool isNextPackUR = !isBundle && packCount == shopExtraGuaranteePackCount && !pulledUltraRare && !Shop.DisableUltraRareGuarantee && !targetShopItem.DisableUltraRareGuarantee;
             if (packInfos.Count > 0)
             {
                 Dictionary<string, object> gacha = request.GetOrCreateDictionary("Gacha");
@@ -1228,7 +1270,7 @@ namespace YgoMaster
                 }
 
                 Dictionary<string, object> drawInfo = Utils.GetOrCreateDictionary(gacha, "drawInfo");
-                drawInfo["packs"] = packs;
+                Utils.GetOrCreateList(drawInfo, "packs").AddRange(packs);
                 drawInfo["options"] = new Dictionary<string, object>()
                 {
                     { "skippable", true },
@@ -1300,7 +1342,7 @@ namespace YgoMaster
                 {
                     { "isSendGift", false },
                     { "showSecretFoundResult", showSecretFoundResult },
-                    { "isNextFinalizedUR", isNextPackUR },
+                    { "isNextFinalizedUR", false },
                     { "NextFinalizedURNameTextId", "IDS_CARDPACK_ID0001_NAME" },
                     { "setItems", setItems },
                     { "buyCardFile", cardFileItemId }// Shows the "To Collector's File" button at final card list page
@@ -1326,16 +1368,19 @@ namespace YgoMaster
                         }
                     };
                 }
-                gacha["resultInfo"] = resultInfo;
+                Dictionary<string, object> existingResultInfo = Utils.GetDictionary(gacha, "resultInfo");
+                if (existingResultInfo != null)
+                {
+                    if (showSecretFoundResult) existingResultInfo["showSecretFoundResult"] = true;
+                    if (setItems.Count > 0) Utils.GetOrCreateList(existingResultInfo, "setItems").AddRange(setItems);
+                }
+                else
+                {
+                    gacha["resultInfo"] = resultInfo;
+                }
             }
             WriteCards_have(request, cardIdsToUpdate);
-            WriteItem(request, price.ItemId);
             HashSet<int> shopIdsToUpdate = new HashSet<int>();
-            if (packCount == shopExtraGuaranteePackCount && !Shop.DisableUltraRareGuarantee && !shopItem.DisableUltraRareGuarantee && !isBundle)
-            {
-                request.Player.ShopState.SetUltraRareGaurantee(shopItem.Id, isNextPackUR);
-                shopIdsToUpdate.Add(shopItem.ShopId);// Update for either state change (SR->UR / UR->SR)
-            }
             if (shopItem.Buylimit > 0 || (shopItem.SecretBuyLimit > 0 && shopItem.SecretType != ShopItemSecretType.None))
             {
                 // To update indicators for the buy limit
